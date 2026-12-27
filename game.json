@@ -1,0 +1,13 @@
+{
+  "repo": "CODGhostsiOS",
+  "revision": "006100778a37aa845e92750fb3d29a3306ebe60b",
+  "title": "Call of Duty: Ghosts",
+  "disc": "1",
+  "media": "3CC5A411",
+  "files": [
+    {
+      "path": "default.xex",
+      "sha256": "3e6f27984e295394abb16d9e24662c73162ccc98c09161e5fcfa39a2c9c363f0"
+    }
+  ]
+}
