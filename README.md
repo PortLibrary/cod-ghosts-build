@@ -1,39 +1,85 @@
-# Xbox 360 ports · Unsigned IPA builder
+# Call of Duty: Ghosts for iPhone and iPad · Build your own IPA
 
-**[Choose a game on your phone](https://ibuhs.github.io/xbox360-ipa/)** · [Create a private copy](https://github.com/ibuhs/xbox360-ipa/generate) · [Game catalog](docs/catalog.json)
+Build **Call of Duty: Ghosts** (Xbox 360, 2013) as a native iOS app from your own discs. GitHub supplies the Mac, so you can start the build from a phone. No emulator and no JIT. This port covers the campaign only.
 
-Build an iOS app from a supported ReXGlue port and your own Xbox 360 disc. GitHub supplies the Mac. Each private repository holds one game's source and its own builds.
+**[Open the phone build guide](https://ibuhs.github.io/xbox360-ipa/#CODGhostsiOS)** · [Create a private copy](https://github.com/ibuhs/xbox360-ipa/generate) · [Ghosts on PortLibrary](https://portlibrary.com/port/call-of-duty-ghosts-ios/)
 
-## Build on your phone
+The port is the work of [ibuhs](https://github.com/ibuhs/CODGhostsiOS). This repository is the [xbox360-ipa](https://github.com/ibuhs/xbox360-ipa) builder with Call of Duty: Ghosts already selected. The game files have to come from discs you own.
 
-1. Open the [phone guide](https://ibuhs.github.io/xbox360-ipa/), choose the game and copy the setup prompt into Codex or Claude Code with GitHub permissions. For the manual route, create a **private** repository from this template. Keep `main` as the default branch.
-2. In your copy, open **Actions → 1. Prepare game → Run workflow**. Enter the public repo name, such as `Halo4iOS`, or its full GitHub URL. Skip this step if the assistant already ran it. The workflow imports the pinned source into `port/`, records `game.json` and creates a draft release.
-3. Use the guide to extract each listed file from your ISO, or supply your own matching files. The browser reads your image locally and checks SHA-256. Keep the original filenames, even for modules from subdirectories.
-4. Verify the **Private** badge. In **Releases**, edit the `game-input` draft, attach the requested files and publish. Publishing from the GitHub website starts **2. Build unsigned IPA** automatically. If no run starts, run it manually on main. Check your [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) first.
-5. Open the successful run and download **unsigned-ipa** from **Artifacts** within three days. Unzip once. The IPA still needs signing. Read the imported `port/README.md` for game data, device requirements and limitations.
+## What you need
 
-Keep game files out of Git, prompts and public issues. Anyone with private repo access can download the release. The release remains until you remove it. The artifact expires separately. Never make a copy containing game files public.
+- A free GitHub account
+- Both Xbox 360 discs as full, unpacked ISO images. Disc 1 is enough for the build, but the game also needs one package from Disc 2
+- An iPhone or iPad on iOS or iPadOS 26 or later, which the Metal renderer needs
+- Your own signing or sideloading tool
+- A computer with Python 3 to copy the package out of Disc 2
 
-## Agent instructions
+| Disc | Media ID | Version | Used for |
+| --- | --- | --- | --- |
+| Disc 1, Game Disc | `3CC5A411` | 0.0.0.5 | `default.xex` for the build, and the ISO to play |
+| Disc 2, Install Disc | – | – | One package with the loading films and textures |
 
-Read [AGENTS.md](AGENTS.md). To get started, replace Halo 4 with a catalog game in this prompt.
+Other revisions are refused, because the files are checked by SHA-256.
 
-> Use the GitHub template ibuhs/xbox360-ipa to create a new private build repository for Halo 4. Confirm it is private, run prepare.yml for Halo4iOS, then send me the release draft link, required filenames and Actions link. I will attach my own files and publish the release on GitHub. Don't start a duplicate build.
+## Build
 
-A read-only GitHub connection can explain the steps. Repository creation, workflow dispatch and viewing private runs require the corresponding GitHub permissions. You don't need to supply tokens in chat.
+1. **Create a private copy.** Make a new repository from the [builder template](https://github.com/ibuhs/xbox360-ipa/generate) and choose **Private**. The build does not run in a public repository.
+2. **Prepare the game.** In your copy, open **Actions → 1. Prepare game → Run workflow** and enter `CODGhostsiOS`. This imports the port and creates a draft release.
+3. **Get `default.xex`.** Open the [phone build guide](https://ibuhs.github.io/xbox360-ipa/#CODGhostsiOS), tap **Choose ISO from Files** and pick your Disc 1 image. The page reads the image on your device and does not upload it. Keep the file name.
+4. **Start the build.** In your copy, open **Releases** and edit the `game-input` draft. Attach `default.xex` in the **Attach binaries** box, then choose **Publish release**. The build starts by itself.
+5. **Download your IPA.** Open **Actions → 2. Build unsigned IPA**, select the finished run and download **unsigned-ipa** under **Artifacts** within three days. Unzip it once.
 
-## Compatibility
+Our own run took about a minute and a half. macOS runners use up the included Actions allowance faster than Linux ones, so check your [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) first.
 
-The [catalog](docs/catalog.json) includes 75 public ibuhs ports with a single ReXGlue 0.13.1 manifest, a standard iOS CMake layout and verified input hashes. Entries are pinned to specific commits. The catalog checks layout and metadata, **not gameplay**. [Forza Horizon 2](https://ibuhs.github.io/xbox360-ipa/#Horizon2iOS) passed a full private GitHub Actions build with three XEX inputs. Its downloaded IPA contained an unsigned ARM64 executable and 20 unsigned libraries. AC3 and Halo 4 have been packaged locally. The other entries may need port-specific headers, runtime or driver changes. The shared runtime is based on AC3 and does not rebuild each port's runtime patches. Read individual port notes before spending Mac minutes.
+## Install and play
 
-- The builder supports multiple XEX and DLL files, nested module paths, case-sensitive names, override files and the included post-codegen fixes. The guide lists the disc used for compilation. Some games require more discs or installed data to play.
-- Metal Gear Solid HD Collection has multiple manifests. Saints Row III and IV need title updates. Need for Speed Rivals uses another CMake layout. They are excluded until those paths are supported.
-- Only private repositories can run the setup and build jobs. Public copies can run the no-game check. A protected main branch or restrictions on Actions write access can block the setup commit.
-- If setup stays queued with no assigned job, check the Actions list and retry **1. Prepare game** with the same selection. It reuses the existing game and release. Never retry with a different port in the same copy.
-- If a release has the wrong file, replace it and manually run **2. Build unsigned IPA**. A missing input or hash mismatch stops before compilation. The setup workflow will not replace a different game. Create a fresh copy for that.
+1. Copy the package out of Disc 2. On a computer, download this repository and run this in its `port` folder:
 
-## Maintainers
+   ```sh
+   python3 tools/extract_install_content.py '/path/to/Install Disc.iso' packages
+   ```
 
-The template downloads the [pinned iOS runtime and licenses](https://github.com/ibuhs/ac3ios/tree/eca23a965b16f45653880ccbc67d4ef51798c2e0) and [ReXGlue Mac SDK](https://github.com/rexglue/rexglue-sdk/releases/tag/v0.13.1) and checks both archives. See the [runtime source and relinking instructions](https://github.com/ibuhs/ac3ios#runtime-source-and-relinking). Imported projects retain their upstream notices.
+   It writes one file, `8C7CB7BEC20F69AFB35D9D2461CD7C528BD1714141` (2.1 GB).
+2. Sign the IPA and install it.
+3. Copy these two files into the app's Documents folder:
+   - your Disc 1 image, named exactly `COD Ghosts.iso`, with the space
+   - `8C7CB7BEC20F69AFB35D9D2461CD7C528BD1714141`
+4. Open the app. The first launch installs the package, deletes the copy and prepares the shaders. On an iPhone Duo this took about 10 seconds.
+5. On the brightness and margin screens, move the slider first. **A** only works after that.
 
-Run `python3 ci/test_ports.py` with Python 3.13. **Check template without game files** tests a public import and dependency checksums on Linux. To add ports, put reviewed public GitHub tarballs from ibuhs in a local directory named `inputs/repos/` as `REPO.tar.gz`. Run `python3 ci/ports.py catalog inputs/repos` with the complete set. Review changes to the source revisions, disc choices, extra modules, CMake files and scripts before committing the catalog. The builder executes imported code on a separate, read-only job. It accepts no arbitrary repository or branch overrides.
+Use a gamepad or the touch controls. Tap **Layout** to move the buttons. The opening film cannot be skipped the first time.
+
+## Status
+
+These are the results ibuhs reports for the port. A build made on GitHub may behave differently.
+
+| Area | State |
+| --- | --- |
+| iPhone Duo | The first 22 minutes of play averaged 59.6 FPS against the game's cap of 60. New scenes ran at 34 to 60 FPS while their shaders were built |
+| Campaign | The opening mission was played on the iPhone Duo and the start of the second on a Mac. Nothing after that has been tried |
+| Saves | Checkpoints and **Resume Game** work, also after quitting the app |
+| Multiplayer and Squads | Not supported. Choosing Multiplayer closes the game |
+| Online | Xbox LIVE features are not available |
+
+A new effect can pause the game the first time it is drawn. The longest pause measured was 3.4 seconds. The [port's own README](port/README.md) covers controls, settings, performance and technical details.
+
+## If something goes wrong
+
+| Problem | What to do |
+| --- | --- |
+| "Missing default.xex" in the guide | Choose the full ISO of Disc 1, not Disc 2 or an extracted folder |
+| "Different game revision" | Compare the media ID of your disc with the table above |
+| No build after publishing | Check that your copy is private, then run **2. Build unsigned IPA** on `main` |
+| The build stops at the file check | Attach `default.xex` to the `game-input` release with its original name, then run the build again |
+
+## Keep game files private
+
+`default.xex` and the finished IPA contain the game's code. Keep them in your private copy, and never attach them to a public repository, an issue or a chat.
+
+## Credits
+
+- Port and builder: [ibuhs](https://github.com/ibuhs)
+- Recompilation: [ReXGlue](https://github.com/rexglue/rexglue-sdk)
+- Metal renderer: based on XeniOS and Xenia
+
+The imported files keep their original notices. Call of Duty and all related names and characters belong to their respective owners. This project is not affiliated with them, Microsoft or Apple.
